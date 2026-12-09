@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Swipe Game: Relative Clauses</title>
+<style>
+:root{--bg:#5b3df5;--fg:#fff;--card:rgba(255,255,255,.16);--ok:#1fb86a;--no:#f0883e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Noto Sans Thai",sans-serif;text-align:center;transition:background .2s;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;user-select:none;-webkit-user-select:none}
+body.bonus{background:#b8860b}
+.screen{display:none;width:100%;max-width:560px;padding:16px;flex-direction:column;align-items:center;gap:12px;box-sizing:border-box}
+.screen.on{display:flex}
+h1{margin:0;font-size:1.7rem}
+.btn{background:#fff;color:#4b2fd8;border:0;border-radius:14px;padding:12px 22px;font-size:1.1rem;font-weight:700;cursor:pointer;margin:4px}
+.btn.alt{background:var(--card);color:#fff}
+.cats{display:flex;flex-wrap:wrap;justify-content:center}
+.cats .btn.sel{outline:4px solid #ffe14d}
+.guide{background:var(--card);border-radius:14px;padding:10px 14px;font-size:.95rem;text-align:left;line-height:1.6}
+#top{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));left:14px;right:14px;display:flex;justify-content:space-between;font-size:1.5rem;font-weight:800}
+#banner{min-height:1.6em;font-weight:800;font-size:1.1rem}
+#stage{position:relative;width:min(86vw,420px);height:min(52vh,420px)}
+#card{position:absolute;inset:0;background:var(--card);border:3px solid rgba(255,255,255,.5);border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none;cursor:grab;backdrop-filter:blur(4px)}
+#card.star{background:linear-gradient(135deg,#ffe14d,#ffb300);color:#4a3200;border-color:#fff}
+#emoji{font-size:min(30vw,22vh,8rem);line-height:1.1}
+#word{font-size:clamp(1.8rem,8vw,3rem);font-weight:800}
+#hint{font-size:1rem;opacity:.85;min-height:1.4em}
+#badge{position:absolute;top:10px;right:14px;font-size:1.2rem;font-weight:800;display:none}
+#card.star #badge{display:block}
+.lab{position:absolute;top:16px;font-size:1.6rem;font-weight:900;border:4px solid;border-radius:10px;padding:2px 10px;opacity:0;pointer-events:none}
+#labL{left:14px;color:var(--no);border-color:var(--no);transform:rotate(-12deg);background:#fff}
+#labR{right:14px;color:var(--ok);border-color:var(--ok);transform:rotate(12deg);background:#fff}
+.pad{display:flex;gap:16px}
+.pad .btn{min-width:120px;color:#fff}
+.pad .ok{background:var(--ok)}.pad .no{background:var(--no)}
+#big{font-size:7rem;font-weight:800}
+ul{list-style:none;padding:0;margin:0;columns:2;text-align:left;font-size:1rem}
+.small{font-size:.85rem;opacity:.85}
+</style></head><body>
+
+<div id="menu" class="screen on">
+  <h1>👈👉 Swipe: Relative Clauses</h1>
+  <div class="small">เลือกหมวด · เพื่อนอธิบาย คนทายดูการ์ด (หรือครูถือจอไว้ให้ทาย)</div>
+  <div class="cats" id="cats"></div>
+  <div class="guide">
+    <b>who</b> = a person <b>who</b> …<br>
+    <b>whom</b> = a person <b>whom</b> you … (คนที่เราไป…)<br>
+    <b>whose</b> = an animal/person <b>whose</b> … (…ของมัน)<br>
+    <b>which</b> = a thing <b>which</b> …<br>
+    <b>that</b> = a thing <b>that</b> …<br>
+    <b>when</b> = a time <b>when</b> …<br>
+    <b>where</b> = a place <b>where</b> …<br>
+    👉 ปัดขวา = ถูก (+1) · 👈 ปัดซ้าย = ข้าม<br>
+    ⭐ บางใบเป็น <b>การ์ดดาว = 2 คะแนน</b><br>
+    <i>ห้ามพูดคำบนการ์ดตรงๆ!</i>
+  </div>
+  <button class="btn" id="start">▶ เริ่มเกม</button>
+  <button class="btn alt" id="snd">🔊 ทดสอบเสียง</button>
+</div>
+
+<div id="count" class="screen"><div id="big">3</div></div>
+
+<div id="play" class="screen">
+  <div id="top"><span id="score">0</span><span id="timer"></span></div>
+  <div id="banner"></div>
+  <div id="stage">
+    <div id="card">
+      <div id="badge">⭐ x2</div>
+      <div id="emoji"></div><div id="word"></div><div id="hint"></div>
+      <div class="lab" id="labL">SKIP</div><div class="lab" id="labR">✓</div>
+    </div>
+  </div>
+  <div class="pad">
+    <button class="btn no" id="skipB">👈 ข้าม</button>
+    <button class="btn ok" id="okB">ถูก 👉</button>
+    <button class="btn alt" id="endB">🏁 จบเกม</button>
+  </div>
+</div>
+
+<div id="end" class="screen">
+  <h1>⏱ Time's up!</h1>
+  <div style="font-size:2rem;font-weight:800" id="final"></div>
+  <div class="guide" style="width:90%;max-height:45vh;overflow:auto"><b>✓ Correct</b><ul id="okL"></ul><b>✗ Skipped — คำที่ข้าม (เอาไปทบทวนต่อ)</b><ul id="noL"></ul></div>
+  <button class="btn" id="again">เล่นอีกครั้ง</button>
+</div>
+
+<script>
+const TOTAL=240,BONUS_AT=20;
+const D={
+ "👤 Who":{h:"a person who …",w:[["👩‍🏫","teacher"],["👨‍🍳","chef"],["👮","police officer"],["🧑‍⚕️","doctor"],["👨‍🚀","astronaut"],["🧑‍🌾","farmer"],["🦸","superhero"],["🧑‍🎤","singer"],["🧑‍🚒","firefighter"],["🧑‍✈️","pilot"],["👨‍🎓","student"],["🧑‍🔬","scientist"],["🧑‍🔧","mechanic"],["👶","baby"],["👸","princess"],["🤴","prince"],["🧙","wizard"],["🧛","vampire"],["🧟","zombie"],["🧜","mermaid"],["🧚","fairy"],["🤡","clown"],["🥷","ninja"],["🕵️","detective"],["💂","guard"],["🧑‍⚖️","judge"],["🏊","swimmer"],["🏃","runner"],["🎅","Santa Claus"],["👰","bride"],["👵","grandmother"],["💃","dancer"],["👷","construction worker"],["🚴","cyclist"]]},
+ "📦 That / Which":{h:"a thing that/which …",w:[["⏰","alarm clock"],["📱","smartphone"],["🚲","bicycle"],["☂️","umbrella"],["🔑","key"],["🎒","backpack"],["📷","camera"],["🧊","ice"],["✏️","pencil"],["🕶️","sunglasses"],["🍔","hamburger"],["🍕","pizza"],["🍦","ice cream"],["🍌","banana"],["☕","coffee"],["🎧","headphones"],["💻","laptop"],["🔦","flashlight"],["⌚","watch"],["👟","sneakers"],["🧤","gloves"],["🪥","toothbrush"],["🛏️","bed"],["🪑","chair"],["🚪","door"],["📖","book"],["✂️","scissors"],["🔨","hammer"],["🧲","magnet"],["🎈","balloon"],["🎁","gift"],["🕯️","candle"],["🪞","mirror"]]},
+ "📍 Where":{h:"a place where …",w:[["🏫","school"],["🏥","hospital"],["🏖️","beach"],["🛒","supermarket"],["📚","library"],["✈️","airport"],["🍽️","restaurant"],["🎬","cinema"],["⛽","gas station"],["🏦","bank"],["🏠","house"],["🏰","castle"],["🏕️","campsite"],["🎡","amusement park"],["🏟️","stadium"],["🏪","convenience store"],["🏨","hotel"],["🛕","temple"],["🏭","factory"],["🏢","office"],["🚉","train station"],["🚏","bus stop"],["🏊‍♀️","swimming pool"],["🏋️","gym"],["🎭","theater"],["🏛️","museum"],["🏜️","desert"],["🌋","volcano"],["🚒","fire station"],["🦒","zoo"],["🏝️","island"],["🥖","bakery"],["💊","pharmacy"]]}
+};
+(()=>{const th=D["📦 That / Which"].w;delete D["📦 That / Which"];
+ D["📦 Which"]={h:"a thing which …",w:th.slice(0,17)};
+ D["🔗 That"]={h:"a thing that …",w:th.slice(17)};
+ D["🤝 Whom"]={h:"a person whom you …",w:[["🤝","friend"],["👩","mother"],["👨","father"],["👴","grandfather"],["🎓","classmate"],["💉","nurse"],["⚖️","lawyer"],["🙋","neighbor"],["💼","boss"],["👧","sister"],["🧒","brother"],["🏅","coach"]]};
+ D["🏷️ Whose"]={h:"an animal whose …",w:[["🦒","giraffe"],["🐘","elephant"],["🦚","peacock"],["🐇","rabbit"],["🐪","camel"],["🦁","lion"],["🐧","penguin"],["🦏","rhino"],["🦌","deer"],["🐼","panda"],["🐙","octopus"],["🦈","shark"]]};
+ D["⏰ When"]={h:"a time when …",w:[["🌅","morning"],["🌙","midnight"],["🎂","birthday"],["🎄","Christmas"],["🎆","New Year's Eve"],["☀️","summer"],["❄️","winter"],["🌧️","rainy season"],["🎃","Halloween"],["🎉","weekend"],["🎓","graduation day"],["🍱","lunchtime"],["💦","Songkran"],["🪔","Loy Krathong"]]};
+ const o=["👤 Who","🤝 Whom","🏷️ Whose","📦 Which","🔗 That","⏰ When","📍 Where"],n={};o.forEach(k=>n[k]=D[k]);for(const k in D)delete D[k];Object.assign(D,n)})();
+const $=id=>document.getElementById(id);
+let sel=new Set(Object.keys(D)),deck=[],cur=null,sc=0,ok=[],no=[],t=TOTAL,tick,active=false,lock=false,bonus=false;
+Object.keys(D).forEach(k=>{const b=document.createElement('button');b.className='btn sel';b.textContent=k;
+ b.onclick=()=>{sel.has(k)?sel.delete(k):sel.add(k);b.classList.toggle('sel',sel.has(k))};$('cats').appendChild(b)});
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));$(id).classList.add('on')}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function build(){deck=[];sel.forEach(k=>D[k].w.forEach(w=>deck.push({e:w[0],w:w[1],h:D[k].h})));shuffle(deck)}
+// ---- sound ----
+let ac,unl;
+function unlock(){if(unl)return;unl=1;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+ try{const n=4410,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,44100,true);v.setUint32(28,88200,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+  const au=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));au.loop=true;au.play().catch(()=>{})}catch(e){}}
+function A(){unlock();ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();return ac}
+function tone(f,d,type,at,v,f2){try{const a=A(),o=a.createOscillator(),g=a.createGain(),s=a.currentTime+(at||0);o.type=type||'sine';o.frequency.setValueAtTime(f,s);if(f2)o.frequency.exponentialRampToValueAtTime(f2,s+d);g.gain.setValueAtTime(v||.2,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g);g.connect(a.destination);o.start(s);o.stop(s+d)}catch(e){}}
+const arp=(fs,gap,v)=>fs.forEach((f,i)=>tone(f,.28,'sine',i*gap,v||.2));
+function noise(d,at,v,f1,f2){try{const a=A(),n=Math.floor(a.sampleRate*d),b=a.createBuffer(1,n,a.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=Math.random()*2-1;const s=a.createBufferSource(),fl=a.createBiquadFilter(),g=a.createGain(),st=a.currentTime+(at||0);s.buffer=b;fl.type='bandpass';fl.Q.value=2;fl.frequency.setValueAtTime(f1,st);fl.frequency.exponentialRampToValueAtTime(f2,st+d);g.gain.setValueAtTime(v,st);g.gain.exponentialRampToValueAtTime(.001,st+d);s.connect(fl);fl.connect(g);g.connect(a.destination);s.start(st)}catch(e){}}
+const sfx={
+ // correct: whoosh up + coin 'ba-ding' + sparkle
+ ok:()=>{noise(.18,0,.5,500,3000);tone(988,.09,'square',.08,.12);tone(1319,.45,'square',.17,.12);tone(2637,.3,'triangle',.2,.1);tone(3136,.25,'sine',.3,.07)},
+ // skip: whoosh down + cartoon 'womp womp'
+ skip:()=>{noise(.2,0,.5,2500,300);tone(330,.2,'sawtooth',.1,.1,300);tone(262,.45,'sawtooth',.32,.1,150);tone(600,.3,'sine',.05,.15,120)},
+ // star: rising fanfare + shimmering chord + sparkles
+ star:()=>{noise(.3,0,.5,400,4500);arp([523,659,784,1047,1319,1568],.06,.2);[1047,1319,1568,2093].forEach(f=>tone(f,.7,'triangle',.4,.12));[0,1,2,3,4,5,6,7].forEach(i=>tone(2000+Math.random()*2500,.14,'sine',.45+i*.07,.07))},
+ tick:()=>tone(1000,.05,'square',0,.07),
+ bonus:()=>arp([523,659,784,1047,1319],.1,.22),count:()=>tone(660,.15,'sine',0,.2),go:()=>tone(1046,.4,'sine',0,.25),
+ end:()=>arp([784,659,784,1047,1319,1568],.12,.25)};
+// ---- cards ----
+function next(){if(!deck.length)build();cur=deck.pop();cur.star=Math.random()<.15;$('timer').textContent='🃏 เหลือ '+deck.length;
+ $('emoji').textContent=cur.e;$('word').textContent=cur.w;$('hint').textContent=cur.h;
+ $('card').classList.toggle('star',cur.star)}
+function setBonus(){bonus=true;document.body.classList.add('bonus');$('banner').textContent='⭐ BONUS TIME! การ์ดดาว = 2 คะแนน';sfx.bonus();
+ cur.star=true;$('card').classList.add('star')}
+function answer(good,viaSwipe){if(!active||lock)return;lock=true;
+ const pts=cur.star?2:1,label=(cur.star?'⭐ ':'')+cur.e+' '+cur.w;
+ if(good){sc+=pts;ok.push(label);cur.star?sfx.star():sfx.ok()}else{no.push(label);sfx.skip()}
+ $('score').textContent=sc;
+ const c=$('card');c.style.transition='transform .22s ease-out,opacity .22s';
+ c.style.transform=`translateX(${good?'':'-'}130vw) rotate(${good?25:-25}deg)`;c.style.opacity=0;
+ setTimeout(()=>{c.style.transition='none';c.style.transform='';c.style.opacity=1;$('labL').style.opacity=$('labR').style.opacity=0;if(!deck.length){finish();return}next();lock=false},230)}
+$('okB').onclick=()=>answer(true);$('skipB').onclick=()=>answer(false);
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')answer(true);if(e.key==='ArrowLeft')answer(false)});
+// ---- swipe ----
+(()=>{const c=$('card');let x0=null,dx=0;
+ c.addEventListener('pointerdown',e=>{if(!active||lock)return;x0=e.clientX;dx=0;c.setPointerCapture(e.pointerId);c.style.transition='none';c.style.cursor='grabbing'});
+ c.addEventListener('pointermove',e=>{if(x0===null)return;dx=e.clientX-x0;c.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`;
+  const p=Math.min(Math.abs(dx)/90,1);$('labR').style.opacity=dx>0?p:0;$('labL').style.opacity=dx<0?p:0});
+ const end=()=>{if(x0===null)return;x0=null;c.style.cursor='grab';
+  if(Math.abs(dx)>90)answer(dx>0,true);else{c.style.transition='transform .2s';c.style.transform='';$('labL').style.opacity=$('labR').style.opacity=0}};
+ c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end)})();
+// ---- flow ----
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+$('start').onclick=()=>{if(!sel.size)return;A();build();sc=0;ok=[];no=[];t=TOTAL;bonus=false;document.body.classList.remove('bonus');
+ $('score').textContent=0;$('timer').textContent=fmt(t);$('banner').textContent='';
+ show('count');let c=3;$('big').textContent=c;sfx.count();
+ const ci=setInterval(()=>{c--;if(c>0){$('big').textContent=c;sfx.count()}else{clearInterval(ci);sfx.go();show('play');next();active=true;lock=false;
+  }},1000)};
+function finish(){clearInterval(tick);active=false;sfx.end();$('final').innerHTML='Score: '+sc+'<div class="small" style="font-size:1.1rem">✓ ถูก '+ok.length+' · ✗ ข้าม '+no.length+' · ⭐ ดาว '+ok.filter(x=>x.startsWith('⭐')).length+'</div>';
+ $('okL').innerHTML=ok.map(x=>'<li>'+x+'</li>').join('')||'<li>–</li>';$('noL').innerHTML=no.map(x=>'<li>'+x+'</li>').join('')||'<li>–</li>';
+ document.body.classList.remove('bonus');show('end')}
+$('again').onclick=()=>show('menu');
+$('endB').onclick=()=>{if(active)finish()};
+$('snd').onclick=()=>{sfx.ok();setTimeout(sfx.skip,800);setTimeout(sfx.star,1600)};
+</script></body></html>
